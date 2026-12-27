@@ -1,0 +1,17 @@
+<configuration>
+    <timestamp key="run" datePattern="yyyyMMdd-HHmmss-SSS"/>
+    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
+        <file>reports/logs/shoptest-${run}.log</file>
+        <encoder>
+            <pattern>%d{ISO8601} %-5level [%thread] %logger{24} - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%date{HH:mm:ss} [%thread] %msg%n</pattern></encoder>
+    </appender>
+    <logger name="com.shoptest.reporting.Steps" level="INFO" additivity="false">
+        <appender-ref ref="FILE"/>
+    </logger>
+    <logger name="com.shoptest" level="INFO"/>
+    <root level="WARN"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/></root>
+</configuration>

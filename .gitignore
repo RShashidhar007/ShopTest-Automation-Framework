@@ -1,0 +1,17 @@
+/target/
+/.work/
+/.idea/
+*.iml
+*.log
+*.xlsx.inspect.ndjson
+/.allure/
+/allure-results/
+/test-output/
+/screenshots/*
+!/screenshots/.gitkeep
+/reports/*
+!/reports/.gitkeep
+/*.zip
+.DS_Store
+Thumbs.db
+~$*

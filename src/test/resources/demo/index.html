@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopTest | Local store</title>
+<style>
+:root {font: 16px/1.5 system-ui,sans-serif; color:#142e2b; background:#f4f6f3; accent-color:#176858}
+* {box-sizing:border-box}
+body,h1,h2,p {margin:0}
+header, .row, .buttons {display:flex; gap:1rem; align-items:center; justify-content:space-between}
+header {padding:1rem 5%;background:#123e36;color:white}
+header b {letter-spacing:-1px;font-size:1.5rem}
+main {width:min(1100px,92%);margin:2rem auto}
+h1 {font-size:1.7rem;letter-spacing:-.7px}
+h2 {font-size:1.16rem}
+p, small {color:#4f655e}
+button,input,select,a {font:inherit}
+input,select {background:white;border:1px solid #bacbc4;border-radius:8px;padding:.65rem}
+label,input {display:block;width:100%}
+button,input[type=submit],a {cursor:pointer}
+button,input[type=submit],header a {font-weight:600;text-decoration:none;padding:.65rem 1rem;border:none;background:#11634f;color:white;border-radius:9px}
+button:hover,input[type=submit]:hover {filter:brightness(1.12)}
+header a,header button {background:#2b564e}
+#badge span {background:#d4f47d;color:#18352f;border-radius:20px;padding:.1rem .5rem}
+section,article,form,aside {background:white;padding:1.5rem;border:1px solid #dee5e1;border-radius:14px}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1.5rem}
+article,form,section {display:flex;flex-direction:column;gap:1rem;margin-top:1rem}
+.grid article {margin-top:0}
+article .row {margin-top:auto}
+article img {width:100%;height:145px;border-radius:8px;object-fit:cover}
+article a {font-size:1.14rem;font-weight:650;color:#124d42;text-decoration:none}
+article a:hover {text-decoration:underline}
+form,#login {max-width:470px;margin:2rem auto}
+#login {margin-top:9vh}
+aside {box-shadow:0 15px 40px #15232225;position:fixed;z-index:1;top:0;left:0;height:100%;width:min(320px,96vw)}
+aside button {margin-bottom:.8rem;display:block;width:100%}
+[data-test=error] {color:#8c2323;background:#feecec;padding:.65rem}
+[data-test=error-button] {padding:.25rem .6rem;background:#932a2a}
+[data-test=cancel],[data-test^=remove],[data-test=continue-shopping] {background:#e6efe9;color:#174438}
+small {text-transform:uppercase;letter-spacing:1.6px;font-weight:700}
+[data-test=total-label] {font-size:1.3rem;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const catalog = [
+  ['Sauce Labs Backpack',2999,'Sly Pack with padded storage for a laptop and tablet.','#c7ddd5','M29 74V38a21 21 0 0142 0v36z M42 17v-6h16v6 M38 67V48h24v19z'],
+  ['Sauce Labs Bike Light',999,'A weatherproof lamp with 3 lighting modes.','#f1d5be','M24 44h26l16-12v36L50 56H24z M74 50h13 M73 38l9-7 M73 62l9 7'],
+  ['Sauce Labs Bolt T-Shirt',1599,'A heather gray cotton tee with a lightning bolt.','#dae0e7','M40 23l-12 4-13 15 12 10 6-7v31h34V45l6 7 12-10-13-15-12-4q-10 16-20 0 M54 39L44 53h10l-8 13'],
+  ['Sauce Labs Fleece Jacket',4999,'Soft quarter-zip fleece with a stand collar.','#d9d5ed','M39 17h22v10l14 6 9 39H72l-6-24v30H34V48l-6 24H16l9-39 14-6z M50 17v30 M40 27h20'],
+  ['Sauce Labs Onesie',799,'A tiny outfit with a 3-snap closure.','#efd7da','M40 23l-12 4-13 15 12 10 6-7v20q9 0 11 12h12q2-12 11-12V45l6 7 12-10-13-15-12-4q-10 16-20 0z'],
+  ['Test.allTheThings() T-Shirt (Red)',1599,'Super-soft red cotton tee for testing days.','#f7c7b9','M40 23l-12 4-13 15 12 10 6-7v31h34V45l6 7 12-10-13-15-12-4q-10 16-20 0 M41 48l7 7 12-13']
+].map(([name,price,desc,color,path],id)=>({name,price,desc,color,path,id,slug:name.toLowerCase().replaceAll(' ','-')}));
+const app = document.querySelector('#app');
+const by = key => document.querySelector('[data-test="'+key+'"]');
+const go = page => location.assign('/'+page);
+const usd = cents => '$'+(cents/100).toFixed(2);
+const button = (key,label,action) => `<button type="button" data-test="${key}" onclick="${action}">${label}</button>`;
+const field = (key,label,type='text') => `<label>${label}<input data-test="${key}" type="${type}" autocomplete="off"></label>`;
+const submit = (key,label) => `<input type="submit" data-test="${key}" value="${label}">`;
+function error(message) {
+  document.querySelector('#feedback').innerHTML = '<div class="row" role="alert"><span data-test="error"></span>'+
+    button('error-button','×',"document.querySelector('#feedback').replaceChildren()")+'</div>';
+  by('error').textContent = message;
+}
+function login() {
+  app.innerHTML = `<main id="login"><small>ShopTest / Local demo</small><h1>Sign in to the store</h1>
+    <form>${field("username","Username")}${field("password","Password","password")}
+    <div id="feedback"></div>${submit("login-button","Login")}</form>
+    <p>Demo accounts <b>standard_user</b> and <b>locked_out_user</b></p><p>Demo password <b>secret_sauce</b></p></main>`;
+  document.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const name=by('username').value, password=by('password').value;
+    const reject = text => error('Epic sadface: '+text);
+    if(!name) return reject('Username is required');
+    if(!password) return reject('Password is required');
+    if(name==='locked_out_user' && password==='secret_sauce') return reject('Sorry, this user has been locked out.');
+    if(name!=='standard_user'||password!=='secret_sauce') return reject('Username and password do not match any user in this service');
+    sessionStorage.user=name;
+    go('inventory.html');
+  };
+  if(sessionStorage.denied) {
+    error("Epic sadface: You can only access '/inventory.html' when you are logged in.");
+    delete sessionStorage.denied;
+  }
+}
+let basket = JSON.parse(sessionStorage.basket || '[]');
+let sort = 'az';
+function save() {
+  sessionStorage.basket=JSON.stringify(basket);
+  by('shopping-cart-link').innerHTML='Cart '+(basket.length ? '<span data-test="shopping-cart-badge">'+basket.length+'</span>' : '');
+}
+function resetBasket() {
+  basket=[];
+  save();
+  renderPage();
+}
+function change(id) {
+  basket = basket.includes(id) ? basket.filter(i=>i!==id) : [...basket,id];
+  save();
+  renderPage();
+}
+function header() {
+  app.innerHTML = `<header data-test="header-container"><button id="react-burger-menu-btn" onclick="drawer.hidden=false">Open Menu</button>
+    <b>ShopTest / Local</b><a id="badge" data-test="shopping-cart-link" href="/cart.html"></a></header>
+    <aside hidden id="drawer"><button id="react-burger-cross-btn" onclick="drawer.hidden=true">Close Menu</button>
+    ${button("inventory-sidebar-link","All Items","go(\x27inventory.html\x27)")}
+    ${button("reset-sidebar-link","Reset App State","resetBasket()")}
+    ${button("logout-sidebar-link","Logout","sessionStorage.clear();go(\x27\x27)")}</aside><main></main>`;
+  save();
+}
+const title = label => '<h1 data-test="title">'+label+'</h1>';
+function item(p,kind) {
+  const details=kind==='details', list=kind==='list', selected=basket.includes(p.id);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 100"><rect width="240" height="100" fill="'+p.color+'"/><path transform="translate(70 2)" stroke="#173d37" fill="none" stroke-width="3" stroke-linejoin="round" d="'+p.path+'"/></svg>';
+  const url='/inventory-item.html?id='+p.id;
+  const image='<img alt="'+p.name+'" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">';
+  const name='<span data-test="inventory-item-name">'+p.name+'</span>';
+  const action=(selected?'remove':'add-to-cart')+(details?'':'-'+p.slug);
+  return '<article data-test="inventory-item">'+
+    (list?'<a href="'+url+'">'+image+'</a>':details?image:'<span data-test="item-quantity">1</span>')+
+    (details?name:'<a href="'+url+'">'+name+'</a>')+
+    '<p data-test="inventory-item-desc">'+p.desc+'</p><div class="row"><b data-test="inventory-item-price">'+usd(p.price)+'</b>'+
+    (kind==='overview'?'':button(action,selected?'Remove':'Add to cart','change('+p.id+')'))+'</div></article>';
+}
+function inventory() {
+  const options = {az:'Name (A to Z)',za:'Name (Z to A)',lohi:'Price (low to high)',hilo:'Price (high to low)'};
+  const rows=[...catalog].sort((a,b)=>sort==='az'?a.name.localeCompare(b.name):sort==='za'?b.name.localeCompare(a.name):
+    sort==='lohi'?a.price-b.price:b.price-a.price);
+  return '<div class="row">'+title('Products')+'<div><label>Sort by '+
+    '<select aria-label="Sort products" data-test="product-sort-container" onchange="sort=this.value;renderPage()">'+
+    Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(sort===k?'selected':'')+'>'+v+'</option>').join('')+
+    '</select></label></div></div><div class="grid" data-test="inventory-list">'+rows.map(p=>item(p,'list')).join('')+'</div>';
+}
+const jump = (key,label,page) => button(key,label,"go('"+page+".html')");
+const home = label => jump('back-to-products',label,'inventory');
+const lines = kind => basket.map(id=>item(catalog[id],kind)).join('');
+function information() {
+  return title('Checkout: Your Information')+'<form data-test="checkout-info-container" onsubmit="advance(event)">'+
+    field('firstName','First Name')+field('lastName','Last Name')+field('postalCode','Postal Code')+
+    '<div id="feedback"></div>'+submit('continue','Continue')+jump('cancel','Cancel','cart')+'</form>';
+}
+function advance(e) {
+  e.preventDefault();
+  for(const [key,label] of [['firstName','First Name'],['lastName','Last Name'],['postalCode','Postal Code']]) {
+    if(!by(key).value) return error('Error: '+label+' is required');
+  }
+  go('checkout-step-two.html');
+}
+function overview() {
+  const subtotal=basket.reduce((sum,id)=>sum+catalog[id].price,0);
+  const tax=Math.round(subtotal*8/100);
+  return title('Checkout: Overview')+'<div data-test="checkout-summary-container">'+lines('overview')+
+    '<section><b data-test="payment-info-value">SauceCard #31337</b><p data-test="shipping-info-value">Free Pony Express Delivery!</p>'+
+    '<div data-test="subtotal-label">Item total: '+usd(subtotal)+'</div><div data-test="tax-label">Tax: '+usd(tax)+'</div>'+
+    '<div data-test="total-label">Total: '+usd(subtotal+tax)+'</div><div class="buttons">'+jump('cancel','Cancel','inventory')+
+    button('finish','Finish',"delete sessionStorage.basket;go('checkout-complete.html')")+'</div></section></div>';
+}
+function renderPage() {
+  const views = {
+    '/inventory.html':inventory,
+    '/inventory-item.html':()=>home('Back to products')+item(catalog[Number(new URLSearchParams(location.search).get('id'))] || catalog[0],'details'),
+    '/cart.html':()=>title('Your Cart')+'<section data-test="cart-contents-container">'+(lines('cart')||'<p>Your cart is empty.</p>')+
+      '<div class="buttons">'+jump('continue-shopping','Continue Shopping','inventory')+jump('checkout','Checkout','checkout-step-one')+'</div></section>',
+    '/checkout-step-one.html':information,
+    '/checkout-step-two.html':overview,
+    '/checkout-complete.html':()=>title('Checkout: Complete!')+'<section data-test="checkout-complete-container">'+
+      '<h2 data-test="complete-header">Thank you for your order!</h2><p data-test="complete-text">Your order has been dispatched, and will arrive just as fast as the pony can get there!</p>'+
+      home('Back Home')+'</section>'
+  };
+  document.querySelector('main').innerHTML=(views[location.pathname] || inventory)();
+}
+if(location.pathname==='/') login();
+else if(!sessionStorage.user) {
+  sessionStorage.denied='yes';
+  location.replace('/');
+} else {
+  header();
+  renderPage();
+}
+</script>
+</body>
+</html>

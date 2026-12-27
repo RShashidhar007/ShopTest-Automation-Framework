@@ -1,0 +1,2 @@
+Issue Type,Summary,Description,Priority,Environment,Labels
+Bug,"[ST-001] Checkout subtotal displays excess decimal places","Sign in as standard_user. Add the Fleece Jacket and Onesie. Open the cart and select Checkout. Enter Mae, Tester, 00123 and continue. Expect $57.98 for $49.99 plus $7.99. Item total shows $57.980000000000004. Tax is $4.64 and total is $62.62. Minor display issue. Evidence in docs/bug-reports/ST-001.png. Cases K11 and M-K11.",Medium,"SauceDemo, Windows 11, Chrome 159 headless",shoptest

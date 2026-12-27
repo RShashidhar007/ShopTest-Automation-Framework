@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="ShopTest local" configfailurepolicy="continue">
+    <parameter name="target" value="local"/>
+    <test name="Shopping journeys">
+        <packages><package name="com.shoptest.tests"/></packages>
+    </test>
+</suite>

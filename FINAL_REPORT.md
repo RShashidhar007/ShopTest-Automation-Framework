@@ -4,7 +4,26 @@
 
 ## Outcome
 
-**One open display defect on SauceDemo.** Both full Chrome runs reproduced [ST-001](docs/bug-reports/README.md). The local regression and all three live smoke runs passed. The live regression correctly exits with status 1. Do not mark that build as passing.
+**GitHub Actions passed all 24 test executions in the two verified runs.** The full Windows regression still has one open display defect on SauceDemo. Both full live Chrome runs reproduced [ST-001](docs/bug-reports/README.md) and exited with status 1.
+
+## GitHub Actions results
+
+GitHub Actions ran the [ShopTest workflow](.github/workflows/automation-tests.yml) on 27 December 2026 at commit [`d770b8c`](https://github.com/RShashidhar007/ShopTest-Automation-Framework/commit/d770b8ce2e7553dafea1e44c2d1e3137815e892c). All four jobs used Ubuntu 26.04, Temurin JDK 21.0.13 and headless browsers.
+
+| Run | Target and suite | Browser | Passed | Failed | Errors | Skipped | Suite time |
+|---|---|---|---:|---:|---:|---:|---:|
+| [Push #3](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116624134) | SauceDemo smoke | Chrome 159.0.8154.58 | 7 | 0 | 0 | 0 | 26.92 s |
+| [Push #3](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116624134) | SauceDemo smoke | Firefox 162.0 | 7 | 0 | 0 | 0 | 45.01 s |
+| [Manual #4](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116667061) | Local store end-to-end | Chrome 159.0.8154.58 | 5 | 0 | 0 | 0 | 21.47 s |
+| [Manual #4](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116667061) | Local store end-to-end | Firefox 162.0 | 5 | 0 | 0 | 0 | 37.72 s |
+
+Surefire reported the suite times above. The smoke suite ran C01, E01, I01, K10, K12, L01 and N01. The manual run selected `target=local` and `suite=e2e` and ran E01–E05 against the loopback store. E01 appears in both suites, so the 24 executions cover 11 distinct case IDs. Neither suite includes K11.
+
+All four jobs restored the Maven cache, generated Allure HTML and uploaded their artifacts. Each downloaded ZIP matched GitHub's SHA-256 digest. The Surefire XML and Allure results agreed on the pass counts. Each archive contained the expected case IDs, a log, the HTML report and one screenshot per execution. GitHub retains these artifacts for 14 days.
+
+## Windows 11 results
+
+The local store regression and all three live smoke runs passed on Windows. The table below records Windows runs separately from the hosted CI jobs.
 
 | Target and scope | Planned | Passed | Failed | Skipped | Unexecuted in scope |
 |---|---:|---:|---:|---:|---:|
@@ -16,7 +35,7 @@
 | Local store, Chrome smoke | 7 | 7 | 0 | 0 | 0 |
 | Manual procedures | 81 | 0 | 0 | 0 | 81 |
 
-There are **73 distinct automation IDs across 63 methods**. Repeated runs and additional browsers are separate observations of the same IDs. Edge and Firefox each have 66 cases outside the smoke scope that were not exercised. The 81 manual procedures include 73 with automation links and eight manual-only checks. All manual execution statuses remain Not run.
+There are **73 distinct automation IDs across 63 methods**. On Windows, Edge and Firefox each ran the seven smoke cases only. The 81 manual procedures include 73 with automation links and eight manual-only checks. All manual execution statuses remain Not run.
 
 [Execution details](docs/test-summary/README.md) · [Live case results](docs/test-summary/sauce/cases.csv) · [Local case results](docs/test-summary/local/cases.csv) · [Smoke matrix](docs/test-summary/smoke.csv)
 
@@ -56,8 +75,8 @@ For a targeted failure investigation run `.\mvnw.cmd clean test "-Dtest=Checkout
 ## Remaining setup and limitations
 
 - IntelliJ IDEA opened a temporary source copy headlessly and completed Maven synchronization and indexing. Its separate command-line inspection could not resolve SDK 21 in the isolated IDE configuration. Interactive editor and gutter actions were not exercised. Select the installed JDK 21 as project SDK, Maven importer and runner.
-- This run used Windows 11, JDK 21.0.12 and headless browsers. Firefox used a Selenium Manager cached binary. Set SHOPTEST_BINARY to the browser executable when automatic discovery is unavailable.
-- The [public repository](https://github.com/RShashidhar007/ShopTest-Automation-Framework) tracks hosted Linux jobs and their artifacts in [GitHub Actions](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/workflows/automation-tests.yml). The Windows results in this report cover headless execution only.
+- The Windows runs used JDK 21.0.12 and headless browsers. Firefox used a Selenium Manager cached binary. Set `SHOPTEST_BINARY` to the browser executable when automatic discovery is unavailable.
+- The verified Linux runs covered live smoke and local end-to-end tests. The full 73-case regression was run on Windows. See [GitHub Actions](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/workflows/automation-tests.yml) for subsequent runs.
 - The live catalog, wording and observed demo tax can change. The local implementation has a separate data store and no real backend. Search, registration, payment processing, load and security tests are excluded.
 - The project uses the MIT license. Review it before publication. Keep the public demo credentials separate from any real account.
 

@@ -11,7 +11,18 @@ ShopTest follows a shopper from sign-in to order confirmation on [SauceDemo](htt
 
 **Start with the seven smoke checks.** They passed on Windows 11 in Chrome, Edge and Firefox. The full live Chrome run exposed [ST-001](docs/bug-reports/README.md), a subtotal with excess decimal places. K11 intentionally keeps the currency check strict. See the [execution evidence](docs/test-summary/README.md) for scope and results.
 
-[Quick start](#quick-start) · [Coverage](#coverage) · [Test plan](docs/test-plan/TestPlan.md) · [Interview preparation](docs/INTERVIEW_PREPARATION.md) · [Final report](FINAL_REPORT.md)
+[Quick start](#quick-start) · [Coverage](#coverage) · [CI results](#verified-github-actions-results) · [Test plan](docs/test-plan/TestPlan.md) · [Interview preparation](docs/INTERVIEW_PREPARATION.md) · [Final report](FINAL_REPORT.md)
+
+## Verified GitHub Actions results
+
+On 27 December 2026, **all 24 test executions passed** on GitHub-hosted Ubuntu runners with Java 21. The two runs below tested commit [`d770b8c`](https://github.com/RShashidhar007/ShopTest-Automation-Framework/commit/d770b8ce2e7553dafea1e44c2d1e3137815e892c) with zero failures, errors or skips.
+
+| Workflow run | Target and suite | Chrome | Firefox |
+|---|---|---:|---:|
+| [Push #3](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116624134) | SauceDemo smoke | 7/7 passed | 7/7 passed |
+| [Manual #4](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/runs/52116667061) | Local store end-to-end | 5/5 passed | 5/5 passed |
+
+Each browser job uploaded its Allure report, test results, screenshots and log. See the [verification details](FINAL_REPORT.md#github-actions-results) for the case IDs and artifact checks. The 73-case regression includes additional tests such as K11, which reproduces [ST-001](docs/bug-reports/README.md).
 
 ## Quick start
 
@@ -198,6 +209,6 @@ After any run, including a failing run, generate the report **before the next cl
 
 ## Limits and next work
 
-The external catalog and its wording can change. Search and registration were absent from the inspected flow. The local store models the tested subset. The checked-in summary covers Windows runs. [GitHub Actions](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/workflows/automation-tests.yml) records Linux results for each commit. Further work could add keyboard accessibility checks, separate dynamic-catalog fixtures and additional confirmed tax examples.
+The external catalog and its wording can change. Search and registration were absent from the inspected flow. The local store models the tested subset. The [Windows summary](docs/test-summary/README.md) covers full regression. [GitHub Actions](https://github.com/RShashidhar007/ShopTest-Automation-Framework/actions/workflows/automation-tests.yml) lists the suites run on Linux. Further work could add keyboard accessibility checks, separate dynamic-catalog fixtures and additional confirmed tax examples.
 
 **R. Shashidhar** · [GitHub](https://github.com/RShashidhar007) · [MIT license](LICENSE)
